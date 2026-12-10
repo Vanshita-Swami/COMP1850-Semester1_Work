@@ -38,8 +38,19 @@ def busiest_restaurants(conn):
 
     Shows each restaurant's name and number of orders, busiest first.
     """
-    print("Not written yet.")
+    query = """
+        SELECT r.name, COUNT(o.order_id) as Total_orders
+        FROM restaurants r 
+        JOIN orders o
+        ON r.restaurant_id = o.restaurant_id
+        GROUP BY r.name
+        ORDER BY Total_orders
+        LIMIT 5;
+    """
+    rows = conn.execute(query).fetchall()
 
+    for name, order_count in rows:
+        print(f"  {name}  {order_count}")
 
 def orders_waiting_for_a_driver(conn):
     """List the orders that don't have a driver yet.
@@ -47,7 +58,18 @@ def orders_waiting_for_a_driver(conn):
     Shows the order ID, the restaurant's name and the order time, oldest
     first, so the longest-waiting orders are at the top.
     """
-    print("Not written yet.")
+    query = """
+        SELECT o.order_id, r.name, o.order_time
+        FROM orders o
+        JOIN restaurants r
+        ON r.restaurant_id = o.restaurant_id
+        WHERE o.driver_id IS NULL
+        ORDER BY o.order_time;
+    """
+    rows = conn.execute(query).fetchall()
+
+    for order, rest_name, time in rows:
+        print (f"{order} {rest_name} {time}")
 
 
 def assign_driver(conn):
@@ -57,7 +79,11 @@ def assign_driver(conn):
     change. Confirms it worked. If the order or driver doesn't exist, tells
     the user instead of crashing.
     """
-    print("Not written yet.")
+    driver = int(input("Enter a driver id from 1-18"))
+    order = int(input("Enter you order id"))
+    conn.execute("UPDATE orders SET driver_id = ? WHERE order_id = ?;", (driver, order))
+    conn.commit()
+    print("Committed: the change is saved.")
 
 
 def mark_delivered(conn):
